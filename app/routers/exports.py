@@ -13,10 +13,11 @@ from app.models import Host, HostFilesystem
 from app.routers.common import (
     apply_host_filters,
     apply_operational_filters,
-    format_uptime,
-    health_for_host,
-    last_reboot_at_for_host,
-    lifecycle_status_for_host,
+)
+from app.services.export_data import (
+    SERVER_EXPORT_HEADERS,
+    apply_text_columns,
+    server_export_row,
 )
 from app.services.zabbix_refresh import maybe_refresh_zabbix_cache
 
@@ -51,95 +52,14 @@ def export_hosts(
     hosts = db.scalars(stmt).all()
     hosts = apply_operational_filters(hosts, lifecycle=lifecycle, health=health)
 
-    headers = [
-        "hostname",
-        "ip_address",
-        "environment",
-        "datacenter",
-        "virtual",
-        "vendor",
-        "model",
-        "cpu_cores",
-        "ram_gb",
-        "uptime_seconds",
-        "uptime",
-        "last_reboot_at",
-        "health_score",
-        "health_status",
-        "cpu_utilization_pct",
-        "memory_utilization_pct",
-        "load_average_1m",
-        "root_disk_total_gb",
-        "root_disk_used_gb",
-        "root_disk_used_pct",
-        "disk_max_mount",
-        "disk_max_used_pct",
-        "metrics_collected_at",
-        "os_name",
-        "os_family",
-        "os_version",
-        "os_support_end_date",
-        "os_lifecycle_status",
-        "owner",
-        "department",
-        "business_service",
-        "criticality",
-        "monitoring_status",
-        "problem_count",
-        "support_end_date",
-        "zabbix_hostid",
-        "zabbix_host_name",
-        "zabbix_last_sync_at",
-    ]
+    headers = SERVER_EXPORT_HEADERS
     workbook = Workbook()
     ws = workbook.active
     ws.title = "Servers"
     ws.append(headers)
     for host in hosts:
-        last_reboot = last_reboot_at_for_host(host)
-        health = health_for_host(host)
-        ws.append(
-            [
-                host.hostname,
-                host.ip_address,
-                host.environment,
-                host.datacenter,
-                "Virtual" if host.virtual else "Physical",
-                host.vendor,
-                host.model,
-                host.cpu_cores,
-                host.ram_gb,
-                host.uptime_seconds,
-                format_uptime(host.uptime_seconds),
-                last_reboot.replace(tzinfo=None) if last_reboot else None,
-                health.score,
-                health.status,
-                host.cpu_utilization_pct,
-                host.memory_utilization_pct,
-                host.load_average_1m,
-                host.root_disk_total_gb,
-                host.root_disk_used_gb,
-                host.root_disk_used_pct,
-                host.disk_max_mount,
-                host.disk_max_used_pct,
-                host.metrics_collected_at.replace(tzinfo=None) if host.metrics_collected_at else None,
-                host.os_name,
-                host.os_family,
-                host.os_version,
-                host.os_support_end_date,
-                lifecycle_status_for_host(host),
-                host.owner,
-                host.department,
-                host.business_service,
-                host.criticality,
-                host.monitoring_status,
-                host.problem_count,
-                host.support_end_date,
-                host.zabbix_hostid,
-                host.zabbix_host_name,
-                host.zabbix_last_sync_at.replace(tzinfo=None) if host.zabbix_last_sync_at else None,
-            ]
-        )
+        ws.append(server_export_row(host))
+    apply_text_columns(ws, headers, ("system", "proxmox"))
     apply_sheet_style(ws, headers)
 
     filesystem_headers = [
