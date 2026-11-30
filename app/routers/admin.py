@@ -61,7 +61,7 @@ async def admin_login_post(request: Request):
     password = first_value(form_data, "password")
     if compare_digest(username, settings.admin_username) and compare_digest(password, settings.admin_password):
         request.session["admin_user"] = username
-        return RedirectResponse("/admin/support", status_code=303)
+        return RedirectResponse("/", status_code=303)
     return RedirectResponse("/admin/login?error=1", status_code=303)
 
 
