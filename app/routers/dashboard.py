@@ -87,16 +87,24 @@ def dashboard(
     systems_map: dict[str, dict[str, int | str | None]] = {}
     for host in all_hosts:
         raw_system = (host.system or "").strip()
-        system_label = raw_system if raw_system else "Unassigned"
-        if system_label not in systems_map:
-            systems_map[system_label] = {
-                "name": system_label,
+        system_key = raw_system.lower() if raw_system else "__unassigned__"
+        if system_key not in systems_map:
+            display_name = raw_system if raw_system else "Unassigned"
+            if display_name.islower():
+                display_name = display_name.capitalize()
+            systems_map[system_key] = {
+                "name": display_name,
                 "filter_value": raw_system,
                 "total": 0,
                 "available": 0,
                 "unavailable": 0,
             }
-        entry = systems_map[system_label]
+        else:
+            # Prefer capitalized variant if encountered later (e.g. Antifraud over antifraud)
+            if raw_system and not raw_system.islower():
+                systems_map[system_key]["name"] = raw_system
+
+        entry = systems_map[system_key]
         entry["total"] = int(entry["total"]) + 1
         status = (host.monitoring_status or "unknown").lower()
         if status == "ok":
