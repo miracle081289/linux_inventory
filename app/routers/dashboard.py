@@ -84,6 +84,31 @@ def dashboard(
     environment_counter = Counter((host.environment or "UNKNOWN") for host in all_hosts)
     environment_counts = sorted(environment_counter.items())
 
+    systems_map: dict[str, dict[str, int | str | None]] = {}
+    for host in all_hosts:
+        raw_system = (host.system or "").strip()
+        system_label = raw_system if raw_system else "Unassigned"
+        if system_label not in systems_map:
+            systems_map[system_label] = {
+                "name": system_label,
+                "filter_value": raw_system,
+                "total": 0,
+                "available": 0,
+                "unavailable": 0,
+            }
+        entry = systems_map[system_label]
+        entry["total"] = int(entry["total"]) + 1
+        status = (host.monitoring_status or "unknown").lower()
+        if status == "ok":
+            entry["available"] = int(entry["available"]) + 1
+        else:
+            entry["unavailable"] = int(entry["unavailable"]) + 1
+
+    system_summary_rows = sorted(
+        systems_map.values(),
+        key=lambda item: (item["name"] == "Unassigned", -int(item["total"]), str(item["name"]).lower()),
+    )
+
     datacenter_counter = Counter((host.datacenter or "Unknown") for host in all_hosts)
     datacenter_counts = {
         "MAIN": datacenter_counter.get("MAIN", 0),
@@ -211,6 +236,7 @@ def dashboard(
             "virtual_count": virtual_count,
             "physical_count": physical_count,
             "environment_counts": environment_counts,
+            "system_summary_rows": system_summary_rows,
             "datacenter_counts": datacenter_counts,
             "os_counts": os_counts,
             "monitoring_counts": monitoring_counts,
