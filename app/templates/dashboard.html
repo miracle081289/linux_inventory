@@ -207,6 +207,36 @@
           </div>
         </section>
 
+        <section class="overview-panel executive-panel" style="grid-column: 1 / -1;">
+          <div class="overview-section-heading">
+            <h2>Systems Overview</h2>
+            <span>{{ system_summary_rows|length }} systems</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px;">
+            {% for sys in system_summary_rows %}
+              <a
+                href="/?view=hosts{% if sys.filter_value %}&system={{ sys.filter_value|urlencode }}{% endif %}"
+                style="display: block; text-decoration: none; color: inherit; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px;"
+              >
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;">
+                  <strong style="font-size: 0.98rem; color: #111827; word-break: break-word;">{{ sys.name }}</strong>
+                  <span class="badge text-bg-dark">{{ sys.total }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px;">
+                  <span style="color: #4b5563;">Доступно</span>
+                  <strong style="color: #16a34a;">{{ sys.available }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
+                  <span style="color: #4b5563;">Недоступно</span>
+                  <strong style="color: {{ '#dc2626' if sys.unavailable > 0 else '#6b7280' }};">{{ sys.unavailable }}</strong>
+                </div>
+              </a>
+            {% else %}
+              <div class="empty-state">No systems found.</div>
+            {% endfor %}
+          </div>
+        </section>
+
         <section class="overview-panel executive-panel summary-support-panel">
           <div class="overview-section-heading">
             <h2>Physical Servers Support (EOSL)</h2>
