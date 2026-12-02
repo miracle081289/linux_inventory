@@ -223,11 +223,11 @@
                   <span class="badge text-bg-dark">{{ sys.total }}</span>
                 </div>
                 <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px;">
-                  <span style="color: #4b5563;">Доступно</span>
+                  <span style="color: #4b5563;">Healthy</span>
                   <strong style="color: #16a34a;">{{ sys.available }}</strong>
                 </div>
                 <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
-                  <span style="color: #4b5563;">Недоступно</span>
+                  <span style="color: #4b5563;">Issues</span>
                   <strong style="color: {{ '#dc2626' if sys.unavailable > 0 else '#6b7280' }};">{{ sys.unavailable }}</strong>
                 </div>
               </a>
